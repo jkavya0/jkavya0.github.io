@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kavya Jayaramaiah – Audio Signal Processing</title>
+<meta name="description" content="Kavya Jayaramaiah, audio signal processing engineer. 3GPP IVAS codec development at Fraunhofer IIS, real-time audio in C and C++, neural speech denoising.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3f5f4;
+    --ink: #172420;
+    --muted: #56665f;
+    --line: #d3dcd8;
+    --clean: #0e7c6b;
+    --noise: #a3b0ab;
+    --measure: 68ch;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Schibsted Grotesk", system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--clean); text-underline-offset: 3px; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--clean); outline-offset: 3px; border-radius: 2px; }
+  img { max-width: 100%; height: auto; display: block; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  /* Navigation */
+  nav { padding: 22px 0; }
+  nav .wrap { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  nav .home { font-weight: 600; text-decoration: none; color: var(--ink); }
+  nav ul { list-style: none; display: flex; gap: 22px; margin: 0; padding: 0; flex-wrap: wrap; }
+  nav ul a { color: var(--muted); text-decoration: none; }
+  nav ul a:hover { color: var(--ink); }
+
+  /* Hero */
+  header.hero { padding: 48px 0 24px; }
+  .hero-top { max-width: 760px; }
+  .hero h1 {
+    font-size: clamp(2.6rem, 7vw, 5.4rem);
+    line-height: 0.95;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    margin: 0 0 22px;
+  }
+  .hero .role { font-size: 1.3rem; font-weight: 500; margin: 0 0 10px; max-width: 34ch; line-height: 1.35; }
+  .hero .intro { color: var(--muted); margin: 0; max-width: 56ch; }
+  .links { display: flex; gap: 22px; margin-top: 22px; flex-wrap: wrap; font-weight: 500; }
+
+  .signal { margin-top: 44px; }
+  .signal canvas { width: 100%; height: 170px; display: block; cursor: ew-resize; touch-action: none; }
+  .signal-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 10px; color: var(--muted); font-size: 0.95rem; flex-wrap: wrap; }
+  .signal input[type=range] { width: min(320px, 100%); accent-color: var(--clean); }
+  .legend { display: flex; gap: 18px; }
+  .legend span::before { content: ""; display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 7px; border-radius: 2px; }
+  .legend .l-clean::before { background: var(--clean); }
+  .legend .l-noisy::before { background: var(--noise); }
+
+  /* Sections */
+  section { padding: 72px 0 16px; }
+  section > .wrap > h2 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin: 0 0 28px;
+    padding-top: 22px;
+    border-top: 2px solid var(--ink);
+  }
+  h3 { font-size: 1.3rem; line-height: 1.3; margin: 0 0 6px; font-weight: 600; letter-spacing: -0.01em; }
+  p { margin: 0 0 14px; max-width: var(--measure); }
+  .muted { color: var(--muted); }
+
+  /* About */
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+
+  /* Timeline */
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline > li { display: grid; grid-template-columns: 170px 1fr; gap: 32px; padding: 22px 0; border-top: 1px solid var(--line); }
+  .timeline > li:first-child { border-top: 0; padding-top: 0; }
+  .when { color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
+  .where { color: var(--muted); margin: 0 0 10px; }
+  .timeline ul { margin: 0; padding-left: 1.1em; max-width: var(--measure); }
+  .timeline ul li { margin-bottom: 6px; }
+
+  /* Projects */
+  .project { display: grid; grid-template-columns: 5fr 6fr; gap: 44px; padding: 34px 0; border-top: 1px solid var(--line); align-items: start; }
+  .project:first-of-type { border-top: 0; padding-top: 0; }
+  .project .stack { color: var(--muted); margin: 0 0 14px; }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px 22px; margin: 18px 0; padding: 0; list-style: none; }
+  .results li { border-left: 3px solid var(--clean); padding-left: 12px; line-height: 1.3; }
+  .results b { display: block; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; }
+  .results span { color: var(--muted); font-size: 0.92rem; }
+  figure { margin: 0; }
+  figure img { border: 1px solid var(--line); background: #fff; }
+  figcaption { color: var(--muted); font-size: 0.92rem; margin-top: 8px; }
+
+  /* Skills */
+  .skills { display: grid; grid-template-columns: 210px 1fr; gap: 14px 32px; margin: 0; }
+  .skills dt { font-weight: 600; }
+  .skills dd { margin: 0; max-width: var(--measure); }
+
+  /* Education */
+  .edu { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+
+  /* Contact */
+  .contact p { font-size: 1.25rem; max-width: 46ch; }
+  .contact .links { font-size: 1.1rem; }
+
+  footer { padding: 72px 0 40px; color: var(--muted); font-size: 0.92rem; }
+
+  @media (max-width: 820px) {
+    .about, .edu, .project { grid-template-columns: 1fr; gap: 24px; }
+    .timeline > li { grid-template-columns: 1fr; gap: 4px; }
+    .skills { grid-template-columns: 1fr; gap: 4px; }
+    .skills dd { margin-bottom: 14px; }
+    .signal canvas { height: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="home" href="#top">Kavya Jayaramaiah</a>
+    <ul>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <h1>Kavya<br>Jayaramaiah</h1>
+        <p class="role">Audio signal processing engineer working on the 3GPP IVAS codec at Fraunhofer IIS</p>
+        <p class="intro">I write real-time audio software in C and C++: codec signal processing, spatial rendering, noise reduction and echo cancellation. I'm finishing my M.Sc. at FAU Erlangen-Nürnberg and am looking for a full-time role from March 2027.</p>
+        <div class="links">
+          <a href="mailto:jkavya089@gmail.com">jkavya089@gmail.com</a>
+          <a href="https://www.linkedin.com/in/kavya-jayaramaiah-b91aa4196/">LinkedIn</a>
+          <a href="https://github.com/jkavya0">GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="signal">
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <div class="signal-controls">
+        <label for="split">Drag across the waveform to remove the noise</label>
+        <input id="split" type="range" min="0" max="100" value="38" aria-label="Amount of the signal shown denoised">
+        <div class="legend"><span class="l-clean">denoised</span><span class="l-noisy">noisy</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <h2>About</h2>
+    <div class="about">
+      <p>I study Computational Engineering with a focus on digital signal processing at FAU Erlangen-Nürnberg. Since 2025 I've been working at Fraunhofer IIS on IVAS, the 3GPP codec for immersive voice and audio, where I develop and test codec signal processing in C, from fixed-point arithmetic to binaural rendering. My Master's thesis there combines object and Ambisonics rendering in one processing path.</p>
+      <p>Before my Master's I worked for almost two years as a software developer at Cognizant, building production voice systems for banking clients. Outside of work I build my own audio projects, mostly in C++, to understand algorithms by implementing them under real-time constraints.</p>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <h2>Experience</h2>
+    <ol class="timeline">
+      <li>
+        <div class="when">09/2026 – 03/2027</div>
+        <div>
+          <h3>Master's thesis: Combine Object and Ambisonics Rendering in 3GPP IVAS</h3>
+          <p class="where">Fraunhofer IIS, Erlangen</p>
+          <ul>
+            <li>Extending the IVAS binaural renderer so that individual sound sources (objects) and full sound scenes (Ambisonics) are rendered together in one spatial processing path, implemented in C.</li>
+            <li>Reduced the computational complexity by about 10 % (WMOPS) compared with the original time-domain object rendering.</li>
+            <li>Extended rendering to higher Ambisonics orders with new HRTF tables, keeping 7th-order rendering about 8 % below the original renderer's complexity.</li>
+            <li>Evaluating quality against complexity with MUSHRA listening tests.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="when">08/2025 – now</div>
+        <div>
+          <h3>Student Research Assistant</h3>
+          <p class="where">Fraunhofer IIS, Erlangen</p>
+          <ul>
+            <li>Develop and maintain the 3GPP IVAS immersive audio codec in C, in object-based and scene-based audio and the decoder rendering chain.</li>
+            <li>Implement and debug fixed-point signal processing with BASOP arithmetic, including Q-format scaling, overflow and saturation handling, verified against the floating-point reference.</li>
+            <li>Work on spatial audio: Ambisonics encoding and binaural rendering with HRTF-based fast convolution.</li>
+            <li>Run AFL++ fuzz testing on the decoder and debug the failures with GDB.</li>
+            <li>Built a multi-agent pipeline with an LLM (Python, LangGraph) that flags porting bugs between the floating-point and fixed-point code, such as wrong scaling or precision loss.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="when">10/2024 – 04/2025</div>
+        <div>
+          <h3>Working Student</h3>
+          <p class="where">Siemens AG, Nürnberg</p>
+          <ul>
+            <li>Developed and automated Power BI dashboards for internal KPI reporting.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="when">10/2021 – 08/2023</div>
+        <div>
+          <h3>Programmer Analyst</h3>
+          <p class="where">Cognizant Technology Solutions, Bengaluru</p>
+          <ul>
+            <li>Designed, implemented, tested and supported production call-routing and IVR voice systems (Genesys) for banking clients, from requirements to deployment.</li>
+            <li>Troubleshot customer interaction management systems with client and cross-functional teams.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+
+    <article class="project">
+      <div>
+        <h3>Real-time neural speech denoising</h3>
+        <p class="stack">PyTorch, ONNX Runtime, C++</p>
+        <p>A small recurrent network that removes background noise from speech, frame by frame. My first version used a CNN over the whole spectrogram. It needed the complete recording and only matched a classical Wiener filter, so I redesigned it as a causal GRU that runs on a live stream.</p>
+        <p>The model is exported to ONNX with its hidden state as an input and output, and runs in C++ on top of my own streaming STFT. A test compares the C++ output with Python sample by sample.</p>
+        <ul class="results">
+          <li><b>2.68</b><span>PESQ, up from 1.97</span></li>
+          <li><b>0.5 %</b><span>CPU load in C++</span></li>
+          <li><b>32 ms</b><span>latency</span></li>
+        </ul>
+        <a href="https://github.com/jkavya0/neural-audio-denoising">Code and write-up on GitHub</a>
+      </div>
+      <figure>
+        <img src="assets/denoising_spectrogram.jpg" alt="Spectrograms of a test recording: noisy input, output of the GRU model and clean reference" loading="lazy" width="1104" height="1004">
+        <figcaption>A noisy test recording, the model's output and the clean reference.</figcaption>
+      </figure>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>Real-time audio DSP library</h3>
+        <p class="stack">C++17, CMake</p>
+        <p>Classical audio algorithms written from scratch for block-based processing, the way they run inside an audio callback: biquad and FIR filters, Wiener noise reduction in the STFT domain, and acoustic echo cancellation with an NLMS adaptive filter.</p>
+        <p>The hardest part was double-talk, when both people speak at once. Looking at the plots, I found my detector stopping adaptation by mistake whenever new frequencies appeared, and fixed it with a second check against the echo estimate.</p>
+        <ul class="results">
+          <li><b>27 dB</b><span>echo removed</span></li>
+          <li><b>1 %</b><span>CPU for a 1024-tap canceller</span></li>
+          <li><b>38</b><span>unit tests</span></li>
+        </ul>
+        <a href="https://github.com/jkavya0/realtime-audio-dsp">Code and write-up on GitHub</a>
+      </div>
+      <figure>
+        <img src="assets/echo_cancellation.jpg" alt="Microphone level and level after echo cancellation over 14 seconds, with echo return loss enhancement below" loading="lazy" width="1400" height="840">
+        <figcaption>Echo cancellation over 14 s. The grey regions are where double-talk was detected.</figcaption>
+      </figure>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>Digital RF signal simulation</h3>
+        <p class="stack">Python, NumPy, GNU Radio</p>
+        <p>BPSK, QPSK and 8-PSK over an AWGN channel in Python with bit-error-rate analysis, and QPSK and 16-QAM links in GNU Radio with root-raised-cosine pulse shaping, matched filtering and symbol timing recovery.</p>
+        <a href="https://github.com/jkavya0/rf-signal-analysis">Code on GitHub</a>
+      </div>
+      <figure>
+        <img src="assets/ber_comparison.jpg" alt="Bit error rate against SNR for BPSK, QPSK and 8-PSK" loading="lazy" width="1400" height="933">
+        <figcaption>Each extra bit per symbol costs SNR for the same error rate.</figcaption>
+      </figure>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>DSP fundamentals</h3>
+        <p class="stack">Python, NumPy, SciPy</p>
+        <p>Short scripts I wrote while revising signal processing, each showing one idea: sampling and aliasing, quantization, convolution, DFT and STFT, spectral leakage and windows, FIR and IIR filter design.</p>
+        <a href="https://github.com/jkavya0/DSPCore">Code on GitHub</a>
+      </div>
+      <figure>
+        <img src="assets/leakage_hann.jpg" alt="Spectrum of a 5.5 Hz tone with a rectangular window and with a Hann window" loading="lazy" width="704" height="528">
+        <figcaption>Spectral leakage of a tone between two DFT bins, with and without a Hann window.</figcaption>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <h2>Skills</h2>
+    <dl class="skills">
+      <dt>Programming</dt>
+      <dd>C, C++, Python (NumPy, SciPy, PyTorch), MATLAB / Octave</dd>
+      <dt>Audio and DSP</dt>
+      <dd>Audio codecs (3GPP IVAS), fixed-point DSP (BASOP, Q-format), spatial audio (Ambisonics, binaural rendering, HRTF), FIR/IIR filter design, STFT and overlap-add, adaptive filtering, noise reduction, echo cancellation</dd>
+      <dt>Machine learning</dt>
+      <dd>PyTorch, recurrent and convolutional networks, ONNX Runtime, speech enhancement</dd>
+      <dt>Testing and debugging</dt>
+      <dd>AFL++ fuzz testing, GDB, reference-based validation, unit and regression testing, complexity measurement (WMOPS), MUSHRA listening tests</dd>
+      <dt>Wireless</dt>
+      <dd>Digital modulation (PSK, QAM), pulse shaping, matched filtering, symbol synchronisation, BER analysis, GNU Radio</dd>
+      <dt>Tools</dt>
+      <dd>Linux, Git, GitLab, CMake</dd>
+      <dt>Languages</dt>
+      <dd>English (fluent), German (A2, learning), Kannada (native)</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap">
+    <h2>Education</h2>
+    <div class="edu">
+      <div>
+        <h3>M.Sc. Computational Engineering</h3>
+        <p class="where">FAU Erlangen-Nürnberg, 10/2023 – 03/2027</p>
+        <p>Focus on digital signal processing.</p>
+      </div>
+      <div>
+        <h3>B.E. Electronics and Communication Engineering</h3>
+        <p class="where">Vidya Vikas Institute of Engineering and Technology (VTU), Mysore, 2017 – 2021</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p>I'm looking for a full-time position in audio signal processing or audio software from March 2027, in Germany or elsewhere in Europe. I'm happy to hear from you.</p>
+    <div class="links">
+      <a href="mailto:jkavya089@gmail.com">jkavya089@gmail.com</a>
+      <a href="https://www.linkedin.com/in/kavya-jayaramaiah-b91aa4196/">LinkedIn</a>
+      <a href="https://github.com/jkavya0">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Kavya Jayaramaiah, Erlangen, 2026</div>
+</footer>
+
+<script>
+(function () {
+  const canvas = document.getElementById("wave");
+  const slider = document.getElementById("split");
+  const ctx = canvas.getContext("2d");
+  const css = getComputedStyle(document.documentElement);
+  const CLEAN = css.getPropertyValue("--clean").trim();
+  const NOISE = css.getPropertyValue("--noise").trim();
+  const INK = css.getPropertyValue("--ink").trim();
+
+  // A speech-like test signal: harmonic bursts with syllable envelopes, plus broadband noise.
+  // A fixed seed keeps the picture the same on every visit.
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-12)) * Math.cos(2 * Math.PI * rand());
+
+  const N = 1800;
+  const clean = new Float32Array(N);
+  const noisy = new Float32Array(N);
+  let pos = 60;
+  while (pos < N) {
+    const len = 140 + Math.floor(rand() * 220);
+    const amp = 0.45 + rand() * 0.5;
+    const f0 = 0.035 + rand() * 0.03;
+    for (let i = 0; i < len && pos + i < N; i++) {
+      const env = Math.sin(Math.PI * i / len) ** 1.5;
+      const t = pos + i;
+      const v = Math.sin(2 * Math.PI * f0 * t) + 0.55 * Math.sin(4 * Math.PI * f0 * t + 0.6) + 0.3 * Math.sin(6 * Math.PI * f0 * t + 1.1);
+      clean[t] = amp * env * v / 1.6;
+    }
+    pos += len + 40 + Math.floor(rand() * 160);
+  }
+  let peak = 0;
+  for (let i = 0; i < N; i++) peak = Math.max(peak, Math.abs(clean[i]));
+  for (let i = 0; i < N; i++) { clean[i] *= 0.95 / peak; noisy[i] = clean[i] + 0.13 * gauss(); }
+
+  let split = slider.value / 100;
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const mid = h / 2, scale = h * 0.42;
+    const sx = split * w;
+
+    // One continuous line through all samples between two x positions.
+    function trace(data, from, to, color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      const i0 = Math.max(0, Math.floor(from / w * N)), i1 = Math.min(N - 1, Math.ceil(to / w * N));
+      for (let i = i0; i <= i1; i++) {
+        const x = i / (N - 1) * w, y = mid - data[i] * scale;
+        if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    trace(clean, 0, sx, CLEAN, 1.2);
+    trace(noisy, sx, w, NOISE, 1.2);
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(Math.round(sx) + 0.5, 0);
+    ctx.lineTo(Math.round(sx) + 0.5, h);
+    ctx.stroke();
+  }
+
+  function setFromPointer(e) {
+    const r = canvas.getBoundingClientRect();
+    split = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    slider.value = Math.round(split * 100);
+    draw();
+  }
+  canvas.addEventListener("pointermove", setFromPointer);
+  canvas.addEventListener("pointerdown", setFromPointer);
+  slider.addEventListener("input", () => { split = slider.value / 100; draw(); });
+  window.addEventListener("resize", draw);
+  draw();
+})();
+</script>
+</body>
+</html>
