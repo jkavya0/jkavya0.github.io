@@ -196,7 +196,7 @@
     <h2>About</h2>
     <div class="about">
       <p>I study Computational Engineering with a focus on digital signal processing at FAU Erlangen-Nürnberg. Since 2025 I've been working at Fraunhofer IIS on IVAS, the 3GPP codec for immersive voice and audio, where I develop and test codec signal processing in C, from fixed-point arithmetic to binaural rendering. My Master's thesis there combines object and Ambisonics rendering in one processing path.</p>
-      <p>Before my Master's I worked for almost two years as a software developer at Cognizant, building production voice systems for banking clients. Outside of work I build my own audio projects, mostly in C++, to understand algorithms by implementing them under real-time constraints.</p>
+      <p>Before my Master's I worked for almost two years as a software developer at Cognizant, building production voice systems for banking clients. Outside of work I build my own projects to understand algorithms by implementing them, mostly real-time audio in C++. At the moment I'm learning radar signal processing.</p>
     </div>
   </div>
 </section>
@@ -301,6 +301,24 @@
 
     <article class="project">
       <div>
+        <h3>FMCW radar simulation with a Kalman filter</h3>
+        <p class="stack">Python, NumPy</p>
+        <p>A small learning project to understand how a radar finds a drone and follows it. I simulate a 77 GHz FMCW radar and measure distance and speed with two FFTs: one along each chirp and one across the chirps.</p>
+        <p>The measurements jump from cell to cell, so a Kalman filter predicts where the drone should be and corrects this with every new measurement.</p>
+        <ul class="results">
+          <li><b>0.28 m</b><span>range error of the radar</span></li>
+          <li><b>0.03 m</b><span>range error after the Kalman filter</span></li>
+        </ul>
+        <a href="https://github.com/jkavya0/fmcw-radar-simulation">Code and write-up on GitHub</a>
+      </div>
+      <figure>
+        <img src="assets/range_doppler_map.jpg" alt="Range-Doppler map with one bright point at 120 m and -10 m/s" loading="lazy" width="960" height="540">
+        <figcaption>Range-Doppler map from the simulation. The bright point is the drone, 120 m away and coming closer at 10 m/s.</figcaption>
+      </figure>
+    </article>
+
+    <article class="project">
+      <div>
         <h3>Digital RF signal simulation</h3>
         <p class="stack">Python, NumPy, GNU Radio</p>
         <p>BPSK, QPSK and 8-PSK over an AWGN channel in Python with bit-error-rate analysis, and QPSK and 16-QAM links in GNU Radio with root-raised-cosine pulse shaping, matched filtering and symbol timing recovery.</p>
@@ -339,8 +357,8 @@
       <dd>PyTorch, recurrent and convolutional networks, ONNX Runtime, speech enhancement</dd>
       <dt>Testing and debugging</dt>
       <dd>AFL++ fuzz testing, GDB, reference-based validation, unit and regression testing, complexity measurement (WMOPS), MUSHRA listening tests</dd>
-      <dt>Wireless</dt>
-      <dd>Digital modulation (PSK, QAM), pulse shaping, matched filtering, symbol synchronisation, BER analysis, GNU Radio</dd>
+      <dt>Radar and wireless</dt>
+      <dd>FMCW radar basics, range-Doppler processing, Kalman filter, digital modulation (PSK, QAM), pulse shaping, matched filtering, symbol synchronisation, BER analysis, GNU Radio</dd>
       <dt>Tools</dt>
       <dd>Linux, Git, GitLab, CMake</dd>
       <dt>Languages</dt>
@@ -369,7 +387,7 @@
 <section id="contact" class="contact">
   <div class="wrap">
     <h2>Contact</h2>
-    <p>I'm looking for a full-time position in audio signal processing or audio software from March 2027, in Germany or elsewhere in Europe. I'm happy to hear from you.</p>
+    <p>I'm looking for a full-time position in signal processing for audio, radar or wireless systems from March 2027, in Germany or elsewhere in Europe. I'm happy to hear from you.</p>
     <div class="links">
       <a class="cv" href="Kavya_Jayaramaiah_CV.pdf" download>Download CV (PDF)</a>
       <a href="mailto:jkavya089@gmail.com">jkavya089@gmail.com</a>
